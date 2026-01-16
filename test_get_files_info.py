@@ -1,17 +1,22 @@
 from functions.get_files_info import get_files_info
 
-current_result = get_files_info("calculator", ".")
-print("Result for current directory:")
-print("  " + current_result.replace("\n", "\n  "))
+def test():
 
-pkg_result = get_files_info("calculator", "pkg")
-print("Result for 'pkg' directory:")
-print("  " + pkg_result.replace("\n", "\n  "))
+    current_result = get_files_info("calculator", ".")
+    print("Result for current directory:")
+    print("  " + current_result.replace("\n", "\n  "))
 
-bin_result = get_files_info("calculator", "/bin")
-print("Result for '/bin' directory:")
-print("  " + bin_result.replace("\n", "\n  "))
+    pkg_result = get_files_info("calculator", "pkg")
+    print("Result for 'pkg' directory:")
+    print("  " + pkg_result.replace("\n", "\n  "))
 
-parent_result = get_files_info("calculator", "../")
-print("Result for '../' directory:")
-print("  " + parent_result.replace("\n", "\n  "))
+    bin_result = get_files_info("calculator", "/bin")
+    print("Result for '/bin' directory:")
+    print("  " + bin_result.replace("\n", "\n  "))
+
+    parent_result = get_files_info("calculator", "../")
+    print("Result for '../' directory:")
+    print("  " + parent_result.replace("\n", "\n  "))
+
+if __name__ == "__main__":
+    test()
