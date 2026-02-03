@@ -5,7 +5,7 @@ from google import genai
 from google.genai import types
 from prompts import system_prompt
 import config
-from call_function import available_functions
+from call_function import available_functions, call_function
 
 load_dotenv()
 api_key = os.environ.get("GEMINI_API_KEY")
@@ -33,17 +33,42 @@ response = client.models.generate_content(
 if response.usage_metadata is None:
     raise RuntimeError('API request failed, please try again')
 
-def print_response(response):
-    if response.function_calls is None:
-        print(response.text)
-    else:
-        for call in response.function_calls:
-            print(f"Calling function: {call.name}({call.args})")
+function_call_result = []
+
+if response.function_calls is None:
+    pass
+else:
+    for call in response.function_calls:
+        result = call_function(call, verbose=args.verbose)
+        if len(result.parts) == 0:
+            raise Exception('result.parts cannot be empty')
+        if result.parts[0].function_response is None:
+            raise Exception('No function response found.')
+        if result.parts[0].function_response.response is None:
+            raise Exception('No result returned')
+        function_call_result.append(result.parts[0])
+
+# def print_response(response):
+#     if response.function_calls is None:
+#         print(response.text)
+#     else:
+#         for call in response.function_calls:
+#             result = call_function(call, verbose=args.verbose)
+#             if len(result.parts) == 0:
+#                 raise Exception('types.Content cannot be empty')
+#             if result.parts[0].function_response is None:
+#                 raise Exception('No function response found.')
+#             if result.parts[0].function_response.response is None:
+#                 raise Exception('No result returned')
+#             function_call_result.append(result.parts[0])
+
 
 if args.verbose is True:
     print(f'User prompt: {args.user_prompt}')
     print(f'Prompt tokens: {response.usage_metadata.prompt_token_count}')
     print(f'Response tokens: {response.usage_metadata.candidates_token_count}')
-    print_response(response)
+    if len(function_call_result) > 0:
+        for call in function_call_result:
+            print(f"-> {call.function_response.response['result']}")
 else:
-    print_response(response)
+    print(response.text)
